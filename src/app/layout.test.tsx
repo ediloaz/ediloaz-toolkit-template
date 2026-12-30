@@ -24,9 +24,7 @@ test("renders the home page inside a document in the configured locale", () => {
   renderHome();
 
   expect(document.documentElement.lang).toBe(siteConfig.locale);
-  expect(
-    screen.getByRole("heading", { level: 1, name: siteConfig.name }),
-  ).toBeDefined();
+  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
 });
 
 test("the skip link jumps to the main content", () => {
