@@ -13,12 +13,13 @@ export const textFont = localFont({
   adjustFontFallback: "Arial",
 });
 
-/** Headings and large figures. */
+/** Headings and large figures. Not preloaded: only the text face competes for the first bytes. */
 export const headingFont = localFont({
   src: "../styles/fonts/bricolage-grotesque-latin-wght-normal.woff2",
   weight: "200 800",
   style: "normal",
   display: "swap",
+  preload: false,
   variable: "--font-heading",
   adjustFontFallback: "Arial",
 });
