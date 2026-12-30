@@ -2,9 +2,12 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, test, vi } from "vitest";
+import { Checkbox } from "./checkbox";
+import { IconButton } from "./icon-button";
 import { Input } from "./input";
 import { NumberInput } from "./number-input";
 import type { NumberInputProps } from "./number-input";
+import { Select } from "./select";
 import { Toggle } from "./toggle";
 
 function StatefulNumber({
@@ -144,5 +147,77 @@ describe("Toggle", () => {
     await user.click(screen.getByText("Redondear"));
     expect((toggle as HTMLInputElement).checked).toBe(true);
     expect(onChange).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("Checkbox", () => {
+  test("toggles from its label and reads its description and its error", async () => {
+    const user = userEvent.setup();
+    render(
+      <Checkbox
+        label="Incluir impuestos"
+        description="Suma el 13 %."
+        error="Elegí una opción."
+      />,
+    );
+    const checkbox = screen.getByRole("checkbox", {
+      name: "Incluir impuestos",
+    });
+    const ids = checkbox.getAttribute("aria-describedby")?.split(" ") ?? [];
+
+    expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+    expect(ids.map((id) => document.getElementById(id)?.textContent)).toEqual([
+      "Suma el 13 %.",
+      "Elegí una opción.",
+    ]);
+
+    await user.click(screen.getByText("Incluir impuestos"));
+    expect((checkbox as HTMLInputElement).checked).toBe(true);
+    await user.keyboard(" ");
+    expect((checkbox as HTMLInputElement).checked).toBe(false);
+  });
+});
+
+describe("Select", () => {
+  test("is a labelled native select that changes with the keyboard", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Select label="Moneda" hint="Para el resultado." onChange={onChange}>
+        <option value="crc">Colones</option>
+        <option value="usd">Dólares</option>
+      </Select>,
+    );
+    const select = screen.getByRole("combobox", { name: "Moneda" });
+
+    expect(select.getAttribute("aria-invalid")).toBeNull();
+    expect(
+      document.getElementById(select.getAttribute("aria-describedby") ?? "")
+        ?.textContent,
+    ).toBe("Para el resultado.");
+
+    await user.selectOptions(select, "usd");
+    expect((select as HTMLSelectElement).value).toBe("usd");
+    expect(onChange).toHaveBeenCalledOnce();
+  });
+});
+
+describe("IconButton", () => {
+  test("names the button with its label and hides the icon", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <IconButton label="Cerrar" onClick={onClick}>
+        <svg data-testid="icon" />
+      </IconButton>,
+    );
+    const button = screen.getByRole("button", { name: "Cerrar" });
+
+    expect(button.getAttribute("type")).toBe("button");
+    expect(screen.getByTestId("icon").closest("[aria-hidden]")).not.toBeNull();
+
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledOnce();
   });
 });

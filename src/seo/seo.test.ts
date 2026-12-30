@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { generateImageMetadata } from "@/app/icon";
+import manifest from "@/app/manifest";
 import { siteConfig, type SiteConfig } from "@/config/site";
 import { brandPalette, mixOklab, textOn } from "./brand-colors";
 import { isIndexableBuild } from "./indexing";
@@ -322,5 +324,35 @@ describe("brand colors", () => {
 
   test("an invalid color fails loudly", () => {
     expect(() => textOn("teal")).toThrow(/hex color/);
+  });
+});
+
+describe("web manifest", () => {
+  test("installs with the site identity and the brand colors", () => {
+    const palette = brandPalette(siteConfig.theme.primaryColor);
+
+    expect(manifest()).toMatchObject({
+      name: siteConfig.name,
+      short_name: siteConfig.shortName,
+      lang: siteConfig.locale,
+      start_url: "/",
+      display: "standalone",
+      background_color: palette.canvas,
+      theme_color: palette.primary,
+    });
+  });
+
+  test("lists only the large generated icons, at the paths Next serves", () => {
+    const generated = new Map(
+      generateImageMetadata().map(({ id, size }) => [`/icon/${id}`, size]),
+    );
+    const icons = manifest().icons ?? [];
+
+    expect(icons.map((icon) => icon.sizes)).toEqual(["192x192", "512x512"]);
+    for (const icon of icons) {
+      const size = generated.get(icon.src);
+      expect(size, icon.src).toBeDefined();
+      expect(icon.sizes).toBe(`${size?.width}x${size?.height}`);
+    }
   });
 });
