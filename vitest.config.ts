@@ -9,8 +9,8 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/domain/**/*.ts"],
-      exclude: ["**/*.test.ts"],
+      include: ["src/domain/**/*.ts", "scripts/init/**/*.mjs"],
+      exclude: ["**/*.test.{ts,mjs}"],
       thresholds: { lines: 90 },
     },
   },
