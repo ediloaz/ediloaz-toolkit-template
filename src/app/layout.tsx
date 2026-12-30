@@ -5,14 +5,11 @@ import { Header } from "@/components/layout/header";
 import { MAIN_CONTENT_ID, SkipLink } from "@/components/layout/skip-link";
 import { ThemeScript } from "@/components/shared/theme-script";
 import { siteConfig } from "@/config/site";
+import { rootMetadata } from "@/seo/metadata";
 import { headingFont, textFont } from "./fonts";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: siteConfig.seo.title,
-  description: siteConfig.seo.description,
-};
+export const metadata: Metadata = rootMetadata;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
