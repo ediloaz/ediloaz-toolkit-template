@@ -19,8 +19,9 @@ export default defineConfig({
         "src/seo/social-image.tsx",
       ],
       // `scripts/init-tool.mjs` is covered by its own test, which runs it as a child process that V8 coverage
-      // does not follow. Thresholds are the measured values, rounded down, to catch regressions.
-      thresholds: { statements: 96, branches: 84, functions: 96, lines: 97 },
+      // does not follow. Thresholds are the values measured without the demo, rounded down: deleting it keeps CI
+      // green, and a regression in the template code still fails.
+      thresholds: { statements: 93, branches: 77, functions: 93, lines: 94 },
     },
   },
 });

@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as prettier from "prettier";
 import { afterEach, describe, expect, test } from "vitest";
+import { TEMPLATE_SLUG } from "./init/transform.mjs";
 
 // The script only does I/O, so it runs for real as a child process on a copy of the files it reads and writes.
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -75,6 +76,22 @@ function createProject({ repository = true } = {}) {
     "junction",
   );
   writeFileSync(join(dir, ".gitignore"), "/node_modules\n");
+  // A project made from the template already has its own name, which makes the script refuse to run, and may
+  // already use the color these tests ask for: start every copy from the template name and another color.
+  const packageJson = join(dir, "package.json");
+  const manifest = JSON.parse(readFileSync(packageJson, "utf8"));
+  writeFileSync(
+    packageJson,
+    `${JSON.stringify({ ...manifest, name: TEMPLATE_SLUG }, null, 2)}\n`,
+  );
+  const theme = join(dir, "src/styles/theme.css");
+  writeFileSync(
+    theme,
+    readFileSync(theme, "utf8").replace(
+      /--primary: #[\da-f]+;/i,
+      "--primary: #0f766e;",
+    ),
+  );
   if (repository) {
     git(dir, "init", "--quiet");
     git(dir, "add", "--all");

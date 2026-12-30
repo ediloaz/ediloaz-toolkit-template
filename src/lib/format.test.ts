@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   formatCurrency,
   formatDate,
@@ -6,6 +6,12 @@ import {
   formatPercent,
   parseDecimal,
 } from "./format";
+
+// The expected strings are written in es-CR: pin the locale so they hold in a project initialized with another one.
+vi.mock("@/config/site", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/config/site")>();
+  return { ...actual, siteConfig: { ...actual.siteConfig, locale: "es-CR" } };
+});
 
 // `Intl` separates thousands with a no-break space: compare with plain spaces.
 const plain = (text: string) => text.replace(/\s/g, " ");

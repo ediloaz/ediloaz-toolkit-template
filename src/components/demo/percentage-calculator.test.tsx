@@ -1,7 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { PercentageCalculator } from "./percentage-calculator";
+
+// The expected strings are written in es-CR: pin the locale so they hold in a project initialized with another one.
+vi.mock("@/config/site", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/config/site")>();
+  return { ...actual, siteConfig: { ...actual.siteConfig, locale: "es-CR" } };
+});
 
 function open(search = "") {
   window.history.replaceState(null, "", `/${search}`);
