@@ -1,0 +1,8 @@
+/* Design tokens. `pnpm run init:tool` rewrites the hex value of `--primary`; keep it the only one. */
+:root {
+  --primary: #0f766e;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+}
